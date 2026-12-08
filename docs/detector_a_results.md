@@ -47,6 +47,63 @@ Per-patient tables: `results/detector_a/RESULTS.md` (generated, kept out of the 
 
 No parameters were changed after scoring.
 
+## Per-seizure-type breakdown (exploratory, added 2026-12-07)
+
+Added as a follow-up after a request for a breakdown by seizure type. It reuses the saved leave-one-patient-out
+results (`results/detector_a/lopo_rows.json` and `oof_probs.npz`, kept out of the repo with the data); nothing
+was retrained and no threshold or scoring rule changed. The false-positive-flag figures above are unchanged.
+Script: `python -m src.detector_a.seizure_type_breakdown --rows <lopo_rows.json> --oof <oof_probs.npz> --labels <Label.xlsx>`.
+
+**Label source.** Column "Seizure Type" of the WU-SAHZU-EMU-Video `Label.xlsx`. The column is filled on each
+patient's first row only, so I forward-filled it within each patient. The dataset page
+(https://huggingface.co/datasets/xuyankun/WU-SAHZU-EMU-Video) defines P as a partial (focal) seizure and PG as a
+partial-to-generalized seizure. The type in `Label.xlsx` agrees with the suffix of every video file name
+(`Sz1P`, `Sz1PG`). No patient has both types. No seizure is unlabelled or ambiguous on type, and the two
+excluded videos (`pat04_no-Sz2P`, `pat05_Sz4PG`, see Deviations) are not counted.
+
+**Small n.** These are counts from 33 seizures in 14 patients, with 7 patients per type and 1 to 4 seizures per
+patient. The counts are too small to compare seizure types, and they are not a clinical performance claim.
+
+### Counts (nested rule, counts only)
+
+| seizure type (Label.xlsx "Seizure Type") | patients | seizures | detected, code window | missed, code window | detected, onset-only window | missed, onset-only window |
+|---|---|---|---|---|---|---|
+| P, partial (focal) | 7 (pat04, pat06, pat08, pat09, pat10, pat11, pat12) | 19 | 15 | 4 | 14 | 5 |
+| PG, partial to generalized | 7 (pat01, pat02, pat03, pat05, pat07, pat13, pat14) | 14 | 14 | 0 | 12 | 2 |
+| all (14 patients) | 14 | 33 | 29 | 4 | 26 | 7 |
+
+Code window: [clinical onset - 30 s, min(clinical onset + 120 s, recording end) + 60 s], the scoring code's window.
+Onset-only window: [clinical onset - 30 s, clinical onset + 60 s].
+
+Check against the totals above: code window 15 + 14 = 29 detected and 4 + 0 = 4 missed, matching 29/33.
+Onset-only window 14 + 12 = 26 detected and 5 + 2 = 7 missed, matching 26/33.
+
+Seizures per patient: P: pat04 1, pat06 3, pat08 3, pat09 3, pat10 2, pat11 3, pat12 4.
+PG: pat01 2, pat02 2, pat03 2, pat05 3, pat07 2, pat13 1, pat14 2.
+
+### Missed seizures
+
+| seizure type | missed, code window | missed, onset-only window | detected in code window, missed in onset-only window |
+|---|---|---|---|
+| P, partial (focal) | 4 (pat04_Sz1P, pat08_Sz3P, pat10_Sz2P, pat12_Sz3P) | 5 (pat04_Sz1P, pat08_Sz2P, pat08_Sz3P, pat10_Sz2P, pat12_Sz3P) | 1 (pat08_Sz2P) |
+| PG, partial to generalized | 0 | 2 (pat05_Sz1PG, pat14_Sz1PG) | 2 (pat05_Sz1PG, pat14_Sz1PG) |
+| all | 4 | 7 | 3 |
+
+The four seizures missed in the code window had no flagged segment anywhere in the recording.
+
+### Recording edges
+
+| seizure type | clinical onset < 30 s after recording start | recording ends before the code window end | recording ends before clinical onset + 60 s (onset window end) |
+|---|---|---|---|
+| P, partial (focal) | 6 (pat10_Sz1P, pat10_Sz2P, pat12_Sz1P, pat12_Sz2P, pat12_Sz3P, pat12_Sz4P) | 14 (pat04_Sz1P, pat06_Sz1P, pat08_Sz2P, pat08_Sz3P, pat09_Sz1P, pat09_Sz3P, pat10_Sz1P, pat10_Sz2P, pat11_Sz1P, pat11_Sz2P, pat11_Sz3P, pat12_Sz2P, pat12_Sz3P, pat12_Sz4P) | 6 (pat04_Sz1P, pat10_Sz1P, pat10_Sz2P, pat11_Sz3P, pat12_Sz2P, pat12_Sz3P) |
+| PG, partial to generalized | 5 (pat03_Sz1PG, pat03_Sz2PG, pat05_Sz1PG, pat05_Sz2PG, pat05_Sz3PG) | 12 (pat01_Sz1PG, pat02_Sz1PG, pat02_Sz2PG, pat03_Sz1PG, pat03_Sz2PG, pat05_Sz1PG, pat05_Sz2PG, pat05_Sz3PG, pat07_Sz2PG, pat13_Sz1PG, pat14_Sz1PG, pat14_Sz2PG) | 1 (pat13_Sz1PG) |
+| all | 11 | 26 | 7 |
+
+Of the four seizures missed in the code window, two (pat10_Sz2P, pat12_Sz3P) have clinical onset less than 30 s
+after the recording start, and all four are in recordings that end before the code window end.
+
+`Label.xlsx` has no clinical end or seizure duration, so short-duration seizures cannot be flagged from the labels.
+
 ## Artifacts
 
 * `detector_a_all.txt` / `detector_a_all.json`: LightGBM model trained on all 14 patients plus threshold 0.95
