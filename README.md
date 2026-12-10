@@ -26,7 +26,7 @@ writes ELAN-compatible labels for new video.
 [Seizure detection (research)](#seizure-detection-research) · [docs/SEIZURE_DETECTION.md](docs/SEIZURE_DETECTION.md)
 
 ![Live viewer: pose overlay, Detector A probability strip with flagged seconds shaded, top drivers and per-region motion](docs/img/live_detector_a.png)
-*Live viewer on the public sample clip `pat10/Sz2P` (source video already pixelated): pose overlay, Detector A probability and drivers.*
+*Live viewer on an Intel sample clip with faces filled (not a seizure video; the score only shows the layout): pose overlay, Detector A probability and drivers.*
 
 ### 3. Face de-identification vs facial landmarks
 Face landmarks are normally taken from the raw video and saved next to the clip. The comparison asks what
@@ -119,9 +119,14 @@ A video-only seizure detector built on the pose pipeline, plus an explainable li
   to min(onset + 120 s, recording end) + 60 s; 26/33 with an onset-only -30/+60 s window) at 4.3 false-positive flags/h.
   On a second site (MCEC_Seizure, 4 patients, skeletons only) a frozen body-only model caught 2/5 at 11.3/h,
   with chance-level per-second ranking: [docs/mcec_crosssite_results.md](docs/mcec_crosssite_results.md).
+  A VSViG-base model retrained leave-one-patient-out detected 27/33 at 10.7 false-positive flags/h
+  ([docs/vsvig_lopo_results.md](docs/vsvig_lopo_results.md)); fusing it with Detector A did not meet the
+  preregistered criterion ([docs/fusion_ab_results.md](docs/fusion_ab_results.md)).
 
 Model weights are not in this repository. Details: [docs/SEIZURE_DETECTION.md](docs/SEIZURE_DETECTION.md),
 [docs/detector_a_results.md](docs/detector_a_results.md),
+[docs/vsvig_lopo_results.md](docs/vsvig_lopo_results.md),
+[docs/fusion_ab_results.md](docs/fusion_ab_results.md),
 [docs/mcec_crosssite_results.md](docs/mcec_crosssite_results.md). Third-party attribution: [NOTICE](NOTICE).
 
 ### Launcher: double-click start.cmd (or run .\start.ps1)
