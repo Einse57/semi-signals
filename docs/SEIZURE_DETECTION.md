@@ -3,7 +3,8 @@
 Status: research prototype. Not a medical device. Detector A results come from leave-one-patient-out
 evaluation on 14 patients (see `docs/detector_a_results.md`); Detector B uses the released VSViG-base
 weights, which were trained on the same 14 patients, so its scores on those videos are not an honest
-estimate. The video + iEEG fusion is plumbing only: no public dataset pairs the two.
+estimate (a VSViG-base model retrained leave-one-patient-out is in `docs/vsvig_lopo_results.md`, and its fusion with
+Detector A in `docs/fusion_ab_results.md`). The video + iEEG fusion is plumbing only: no public dataset pairs the two.
 
 ## Quick start: double-click start.cmd (or run .\start.ps1)
 On Windows, from the repo folder:

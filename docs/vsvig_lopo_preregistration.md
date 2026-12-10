@@ -43,3 +43,5 @@ architecture on our own keypoints, scored exactly like Detector A.
 ## Reported alongside
 * Released VSViG-base weights on the same windows (leaky, for reference only).
 * Comparison with Detector A on the same 33 seizures and 3.73 interictal hours.
+
+Results: `docs/vsvig_lopo_results.md`.

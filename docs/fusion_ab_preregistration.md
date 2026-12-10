@@ -23,3 +23,5 @@ it detects more seizures with FA/h no higher, or has lower FA/h with no fewer se
 Differences are also reported as a patient-bootstrap 95% interval (2000 resamples, seed 0); with 33 seizures
 we expect wide intervals and will say so. Any other comparison (other rules, weights, max-fusion, delays as a
 criterion) is exploratory and labelled as such.
+
+Results: `docs/fusion_ab_results.md`.
